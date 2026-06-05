@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Follow the Flame — Parasympathetic Pathways</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0704;
+  --amber: #c8902a;
+  --amber-dim: #8a5e12;
+  --amber-glow: rgba(200,144,42,0.18);
+  --amber-pale: #f0d898;
+  --smoke: #f0e6c8;
+  --muted: #8a7a5a;
+  --panel: rgba(20,15,8,0.88);
+  --border: rgba(200,144,42,0.22);
+  --red: #e05030;
+  --green: #5ab87a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100vh;background:var(--bg);font-family:'Lato',sans-serif;color:var(--smoke);overflow-x:hidden}
+
+/* ── SCENE BACKGROUND ── */
+#scene-bg {
+  position:fixed;inset:0;z-index:0;
+  background:var(--bg);
+  transition:background 1.2s ease;
+}
+#scene-img {
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:0;transition:opacity 1.4s ease;
+  filter:sepia(40%) brightness(0.45) contrast(1.1);
+}
+#scene-img.visible{opacity:1}
+#scene-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom, rgba(10,7,4,0.55) 0%, rgba(10,7,4,0.2) 50%, rgba(10,7,4,0.75) 100%);
+}
+#scene-vignette{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at center, transparent 30%, rgba(10,7,4,0.7) 100%);
+}
+/* loading shimmer on bg */
+.bg-loading::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(200,144,42,.06) 50%,transparent 100%);
+  animation:shimmer 1.8s infinite;
+}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+/* health bar */
+#health-bar-wrap{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);
+  z-index:50;display:flex;align-items:center;gap:10px;
+  background:rgba(10,7,4,0.7);border:1px solid var(--border);
+  border-radius:20px;padding:6px 14px;backdrop-filter:blur(8px);
+}
+#health-track{width:120px;height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden}
+#health-fill{height:100%;border-radius:3px;background:var(--amber);transition:width 0.6s ease, background 0.6s ease}
+#health-label{font-size:11px;color:var(--muted);font-family:'Lato',sans-serif;letter-spacing:.06em}
+
+/* timer ring */
+#timer-wrap{
+  position:fixed;top:12px;right:20px;z-index:50;
+}
+#timer-svg circle{transition:stroke-dashoffset 1s linear;stroke-linecap:round}
+#timer-num{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-size:13px;font-weight:700;color:var(--amber);font-family:'Lato',sans-serif;
+}
+
+/* ── SCREENS ── */
+.screen{position:relative;z-index:10;min-height:100vh;display:none;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem}
+.screen.active{display:flex}
+
+/* ── LANDING ── */
+#screen-landing{text-align:center;gap:2rem}
+.brand{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);animation:fadeUp 1s ease both}
+.main-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(38px,8vw,72px);font-weight:400;
+  color:var(--smoke);line-height:1;
+  animation:fadeUp 1s .15s ease both;
+}
+.main-title em{color:var(--amber);font-style:normal}
+.main-sub{font-size:13px;color:var(--muted);letter-spacing:.1em;animation:fadeUp 1s .25s ease both}
+/* ── LANDING — HERO ── */
+.landing-hero{text-align:center;max-width:600px;margin:0 auto}
+.landing-tag{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-bottom:1.2rem;animation:fadeUp 1s ease both}
+.landing-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(42px,9vw,80px);font-weight:400;
+  color:var(--smoke);line-height:1;margin-bottom:1rem;
+  animation:fadeUp 1s .1s ease both;
+}
+.landing-title em{color:var(--amber);font-style:normal}
+.landing-sub{font-size:15px;color:var(--muted);line-height:1.6;max-width:440px;margin:0 auto;animation:fadeUp 1s .2s ease both}
+
+/* ── HOOK CARDS ── */
+.hook-row{
+  display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;
+  max-width:860px;width:100%;animation:fadeUp 1s .3s ease both;
+}
+.hook-card{
+  flex:1;min-width:180px;max-width:210px;
+  padding:1.1rem 1rem;border-radius:10px;
+  border:1px solid var(--border);background:rgba(20,15,8,0.55);
+  backdrop-filter:blur(8px);cursor:default;
+  transition:border-color .3s, transform .3s;
+}
+.hook-card:hover{border-color:var(--amber);transform:translateY(-4px)}
+.hook-icon{font-size:26px;margin-bottom:8px;display:block}
+.hook-q{font-size:13px;font-family:'Cormorant Garamond',serif;color:var(--smoke);line-height:1.4;margin-bottom:6px}
+.hook-a{font-size:11px;color:var(--amber);letter-spacing:.04em}
+
+/* ── DIVIDER ── */
+.landing-divider{
+  display:flex;align-items:center;gap:14px;
+  width:100%;max-width:700px;animation:fadeUp 1s .4s ease both;
+}
+.landing-divider::before,.landing-divider::after{
+  content:'';flex:1;height:1px;background:var(--border);
+}
+.landing-divider span{font-size:11px;color:var(--muted);letter-spacing:.1em;white-space:nowrap}
+
+/* ── PATHWAY CARDS ── */
+.pathway-row{
+  display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;
+  max-width:760px;width:100%;animation:fadeUp 1s .45s ease both;
+}
+.pathway-card{
+  cursor:pointer;padding:1.2rem 1rem;border-radius:10px;
+  border:1px solid var(--border);background:rgba(20,15,8,0.6);
+  backdrop-filter:blur(6px);width:160px;text-align:center;
+  transition:border-color .25s, background .25s, transform .25s, box-shadow .25s;
+  position:relative;overflow:hidden;
+}
+.pathway-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent 60%,rgba(200,144,42,0.06) 100%);
+  pointer-events:none;
+}
+.pathway-card:hover{transform:translateY(-4px);border-color:var(--amber);background:rgba(28,18,6,0.85)}
+.pathway-card.chosen{box-shadow:0 0 0 2px var(--amber);background:rgba(28,18,6,0.9)}
+.pc-name{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.pc-ganglion{font-size:11px;color:var(--smoke);font-family:'Cormorant Garamond',serif;margin-bottom:3px}
+.pc-etym{font-size:10px;color:var(--muted);font-style:italic}
+.pc-effect{
+  margin-top:10px;padding-top:10px;border-top:1px solid rgba(200,144,42,0.15);
+  font-size:11px;color:var(--muted);line-height:1.4;
+}
+
+/* ── BOTTOM ROW ── */
+.bottom-row{
+  display:flex;align-items:center;justify-content:center;
+  gap:2.5rem;flex-wrap:wrap;animation:fadeUp 1s .55s ease both;
+  width:100%;max-width:700px;
+}
+.avatar-section{display:flex;flex-direction:column;align-items:center;gap:8px}
+.avatar-label-small{font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+
+
+/* avatar row */
+.avatar-row{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;animation:fadeUp 1s .45s ease both}
+.avatar-pick{
+  cursor:pointer;padding:6px 6px 8px;border-radius:10px;
+  border:2px solid transparent;background:rgba(20,15,8,0.5);
+  transition:all .22s;text-align:center;width:80px;
+  position:relative;overflow:hidden;
+}
+.avatar-pick:hover{border-color:var(--amber);background:rgba(30,20,8,0.8);transform:translateY(-3px)}
+.avatar-pick.chosen{
+  border-color:var(--amber);background:rgba(30,20,8,0.9);
+  box-shadow:0 0 0 3px rgba(200,144,42,0.25), 0 6px 20px rgba(200,144,42,0.2);
+  transform:translateY(-3px);
+}
+.avatar-pick img{
+  width:64px;height:64px;border-radius:50%;
+  background:rgba(255,255,255,0.06);
+  display:block;margin:0 auto 4px;
+}
+.avatar-label{font-size:10px;color:var(--muted);display:block;letter-spacing:.04em}
+.avatar-pick.chosen .avatar-label{color:var(--amber)}
+
+/* map avatar image */
+.map-avatar-img{
+  width:38px;height:38px;border-radius:50%;
+  border:2px solid var(--amber);
+  background:rgba(20,15,8,0.9);
+  box-shadow:0 0 12px rgba(200,144,42,0.5);
+  display:block;
+}
+
+.start-btn{
+  padding:12px 40px;border-radius:8px;border:none;
+  background:linear-gradient(135deg,#c8902a,#9a6010);
+  color:#0a0704;font-size:15px;font-weight:700;letter-spacing:.08em;
+  font-family:'Lato',sans-serif;cursor:pointer;
+  transition:all .2s;animation:fadeUp 1s .55s ease both;
+  box-shadow:0 4px 20px rgba(200,144,42,0.35);
+}
+.start-btn:disabled{opacity:.35;cursor:default}
+.start-btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(200,144,42,0.45)}
+
+/* ── GAME SCREEN ── */
+#screen-game{
+  display:none;flex-direction:row;align-items:stretch;
+  padding:0;min-height:100vh;gap:0;
+}
+#screen-game.active{display:flex}
+
+/* left panel */
+.game-left{
+  width:240px;flex-shrink:0;
+  background:rgba(10,7,4,0.82);backdrop-filter:blur(12px);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;
+  padding:70px 1.2rem 2rem;gap:12px;
+}
+.pathway-label{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.pathway-name{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--amber);text-align:center;margin-bottom:8px}
+
+/* ── NERVE MAP ── */
+.nerve-map{
+  width:100%;flex:1;
+  display:flex;flex-direction:column;
+  justify-content:space-between;
+  position:relative;
+  padding:0 0 8px;
+}
+
+/* vertical connector line */
+.nerve-map::before{
+  content:'';
+  position:absolute;
+  left:28px;top:28px;bottom:28px;
+  width:2px;
+  background:linear-gradient(to bottom,var(--amber-dim),var(--amber),var(--amber-dim));
+  opacity:0.3;
+  border-radius:1px;
+}
+
+/* each stop row */
+.map-stop{
+  display:flex;align-items:center;gap:10px;
+  position:relative;z-index:2;
+  transition:all .4s cubic-bezier(.34,1.2,.64,1);
+}
+
+/* the node circle */
+.map-node{
+  width:40px;height:40px;flex-shrink:0;
+  border-radius:50%;
+  border:2px solid rgba(200,144,42,0.25);
+  background:rgba(20,15,8,0.9);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+  transition:all .4s cubic-bezier(.34,1.2,.64,1);
+  position:relative;
+}
+.map-node .node-icon{transition:transform .4s cubic-bezier(.34,1.2,.64,1)}
+
+/* done state */
+.map-stop.done .map-node{
+  border-color:var(--green);
+  background:rgba(90,184,122,0.12);
+  box-shadow:0 0 10px rgba(90,184,122,0.2);
+}
+.map-stop.done .map-node::after{
+  content:'✓';
+  position:absolute;
+  inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:var(--green);font-weight:700;
+  background:rgba(10,5,2,0.85);border-radius:50%;
+}
+
+/* current state */
+.map-stop.current .map-node{
+  border-color:var(--amber);
+  background:rgba(200,144,42,0.15);
+  box-shadow:0 0 16px rgba(200,144,42,0.35);
+}
+
+/* wrong flash */
+.map-stop.wrong-flash .map-node{
+  border-color:var(--red);
+  background:rgba(224,80,48,0.18);
+  animation:node-shake .4s ease;
+}
+@keyframes node-shake{
+  0%{transform:translateX(0)}20%{transform:translateX(-5px)}
+  40%{transform:translateX(5px)}60%{transform:translateX(-4px)}
+  80%{transform:translateX(3px)}100%{transform:translateX(0)}
+}
+
+/* text labels */
+.map-stop-info{display:flex;flex-direction:column;gap:1px}
+.map-stop-label{
+  font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);transition:color .3s;
+}
+.map-stop.current .map-stop-label{color:var(--amber)}
+.map-stop.done .map-stop-label{color:var(--green)}
+.map-stop-sublabel{font-size:10px;color:var(--muted);opacity:.6;font-style:italic}
+
+/* avatar on the map */
+.map-avatar{
+  position:absolute;
+  left:-4px;
+  transition:top .55s cubic-bezier(.34,1.3,.64,1);
+  filter:drop-shadow(0 2px 8px rgba(200,144,42,0.5));
+  z-index:10;
+  pointer-events:none;
+}
+.map-avatar.anim-correct{animation:avatar-hop .5s cubic-bezier(.34,1.56,.64,1)}
+.map-avatar.anim-wrong{animation:avatar-wobble .4s ease}
+.map-avatar.anim-arrive{animation:avatar-arrive .7s cubic-bezier(.34,1.56,.64,1)}
+@keyframes avatar-hop{
+  0%{transform:scale(1) translateY(0)}
+  40%{transform:scale(1.3) translateY(-10px)}
+  100%{transform:scale(1) translateY(0)}
+}
+@keyframes avatar-wobble{
+  0%{transform:translateX(0)}25%{transform:translateX(-6px) rotate(-10deg)}
+  75%{transform:translateX(6px) rotate(10deg)}100%{transform:translateX(0) rotate(0)}
+}
+@keyframes avatar-arrive{
+  0%{transform:scale(1)}30%{transform:scale(1.4) translateY(-12px)}
+  60%{transform:scale(0.9) translateY(2px)}80%{transform:scale(1.15)}
+  100%{transform:scale(1)}
+}
+
+/* right panel — questions */
+.game-right{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:90px 3rem 100px;max-width:600px;margin:0 auto;gap:1.5rem;
+}
+.step-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.question-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(20px,3.5vw,28px);font-weight:600;
+  color:var(--smoke);line-height:1.35;
+  animation:slideUp .35s ease both;
+}
+.answers-grid{display:flex;flex-direction:column;gap:10px;animation:slideUp .35s .08s ease both}
+.answer-btn{
+  padding:13px 18px;border-radius:8px;border:1px solid var(--border);
+  background:rgba(20,15,8,0.6);backdrop-filter:blur(6px);
+  color:var(--smoke);font-size:14px;font-family:'Lato',sans-serif;
+  text-align:left;cursor:pointer;
+  transition:border-color .2s, background .2s, transform .15s;
+}
+.answer-btn:hover:not(:disabled){border-color:var(--amber);background:rgba(30,20,8,0.8);transform:translateX(4px)}
+.answer-btn.correct{border-color:var(--green);background:rgba(90,184,122,0.15);color:var(--green)}
+.answer-btn.wrong{border-color:var(--red);background:rgba(224,80,48,0.12);color:var(--red)}
+.answer-btn:disabled{cursor:default}
+
+.next-btn{
+  align-self:flex-start;padding:10px 28px;border-radius:6px;border:1px solid var(--amber);
+  background:transparent;color:var(--amber);font-size:13px;font-weight:700;
+  font-family:'Lato',sans-serif;cursor:pointer;letter-spacing:.06em;
+  transition:all .2s;opacity:0;pointer-events:none;
+}
+.next-btn.visible{opacity:1;pointer-events:auto}
+.next-btn:hover{background:rgba(200,144,42,0.12);transform:translateX(4px)}
+
+.fact-box{
+  padding:12px 16px;border-radius:8px;border-left:3px solid var(--amber);
+  background:rgba(200,144,42,0.08);
+  font-size:13px;color:var(--smoke);line-height:1.5;
+  opacity:0;transition:opacity .4s;
+}
+.fact-box.show{opacity:1}
+
+/* ── RESCUE overlay ── */
+#rescue-overlay{
+  position:fixed;inset:0;z-index:80;
+  background:radial-gradient(ellipse at center,rgba(200,100,20,0.35) 0%,rgba(10,7,4,0.95) 100%);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:1.5rem;padding:2rem;text-align:center;
+}
+#rescue-overlay.active{display:flex}
+.rescue-title{
+  font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--amber);
+  animation:pulse-glow 1.5s ease-in-out infinite alternate;
+}
+@keyframes pulse-glow{from{text-shadow:0 0 10px rgba(200,144,42,0.3)}to{text-shadow:0 0 30px rgba(200,144,42,0.8)}}
+.rescue-q{font-size:18px;color:var(--smoke);max-width:500px;font-family:'Cormorant Garamond',serif;line-height:1.4}
+.rescue-answers{display:flex;flex-direction:column;gap:8px;width:100%;max-width:420px}
+.rescue-btn{
+  padding:12px 18px;border-radius:8px;border:1px solid var(--border);
+  background:rgba(20,15,8,0.8);color:var(--smoke);font-size:14px;
+  font-family:'Lato',sans-serif;cursor:pointer;text-align:left;transition:all .2s;
+}
+.rescue-btn:hover:not(:disabled){border-color:var(--amber)}
+.rescue-btn.correct{border-color:var(--green);color:var(--green);background:rgba(90,184,122,0.15)}
+.rescue-btn.wrong{border-color:var(--red);color:var(--red);background:rgba(224,80,48,0.12)}
+
+/* ── END SCREEN ── */
+#screen-end{text-align:center;gap:2rem}
+.end-title{font-family:'Cormorant Garamond',serif;font-size:54px;color:var(--amber);animation:fadeUp .8s ease both}
+.score-badge{
+  font-size:48px;font-weight:700;color:var(--smoke);
+  background:rgba(200,144,42,0.1);border:2px solid var(--amber);
+  border-radius:50%;width:100px;height:100px;display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;margin:0 auto;
+  animation:fadeUp .8s .1s ease both;
+}
+.end-summary{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;animation:fadeUp .8s .2s ease both;max-width:600px}
+.end-card{
+  padding:1rem;border-radius:8px;border:1px solid var(--border);
+  background:rgba(20,15,8,0.7);text-align:left;flex:1;min-width:130px;max-width:160px;
+}
+.end-card-name{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--amber);margin-bottom:4px}
+.end-card-effect{font-size:11px;color:var(--muted);line-height:1.4}
+.share-txt{
+  font-size:12px;color:var(--muted);background:rgba(20,15,8,0.7);
+  border:1px solid var(--border);border-radius:6px;padding:10px 16px;
+  cursor:pointer;transition:border-color .2s;max-width:420px;word-break:break-all;
+}
+.share-txt:hover{border-color:var(--amber);color:var(--smoke)}
+.restart-btn{
+  padding:10px 28px;border-radius:6px;border:1px solid var(--amber);
+  background:transparent;color:var(--amber);font-size:13px;font-weight:700;
+  font-family:'Lato',sans-serif;cursor:pointer;transition:all .2s;
+  animation:fadeUp .8s .35s ease both;
+}
+.restart-btn:hover{background:rgba(200,144,42,0.12)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:680px){
+  .game-left{display:none}
+  .game-right{padding:90px 1.5rem 100px}
+}
+
+/* ══ MECHANIC: ORIGIN — signal drag ══ */
+.signal-arena{
+  width:100%;padding:1.2rem 0;display:flex;flex-direction:column;gap:0;
+  position:relative;
+}
+.signal-track{
+  display:flex;flex-direction:column;gap:8px;position:relative;
+}
+.signal-node{
+  display:flex;align-items:center;gap:12px;padding:10px 14px;
+  border-radius:8px;border:1px solid var(--border);
+  background:rgba(20,15,8,0.55);cursor:pointer;
+  transition:all .2s;position:relative;overflow:hidden;
+  animation:slideUp .3s ease both;
+}
+.signal-node:hover:not(.locked){border-color:var(--amber);background:rgba(40,25,5,0.8);transform:translateX(6px)}
+.signal-node.locked{cursor:default}
+.signal-node.correct{border-color:var(--green);background:rgba(90,184,122,0.15)}
+.signal-node.wrong-flash{border-color:var(--red);background:rgba(224,80,48,0.12);animation:node-shake .35s ease}
+.signal-node.reveal-correct{border-color:var(--green);background:rgba(90,184,122,0.1)}
+.sig-pulse{
+  width:18px;height:18px;border-radius:50%;flex-shrink:0;
+  background:var(--amber);
+  box-shadow:0 0 0 0 rgba(200,144,42,0.6);
+  animation:sig-ping 1.4s ease-in-out infinite;
+}
+.signal-node.locked .sig-pulse{animation:none;background:var(--muted);box-shadow:none}
+.signal-node.correct .sig-pulse{background:var(--green);box-shadow:none;animation:none}
+.signal-node.wrong-flash .sig-pulse{background:var(--red);animation:none}
+@keyframes sig-ping{
+  0%{box-shadow:0 0 0 0 rgba(200,144,42,0.6)}
+  70%{box-shadow:0 0 0 10px rgba(200,144,42,0)}
+  100%{box-shadow:0 0 0 0 rgba(200,144,42,0)}
+}
+.sig-label{font-size:14px;font-family:'Lato',sans-serif;color:var(--smoke)}
+.sig-region{font-size:10px;color:var(--muted);margin-left:auto;letter-spacing:.04em;text-transform:uppercase}
+
+/* ══ MECHANIC: FORAMEN — skull hotspot ══ */
+.skull-arena{
+  width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+.skull-map{
+  position:relative;width:280px;height:210px;
+  border-radius:10px;overflow:visible;
+}
+.skull-svg{width:100%;height:100%}
+.skull-hotspot{
+  position:absolute;cursor:pointer;
+  width:36px;height:36px;border-radius:50%;
+  border:2px solid rgba(200,144,42,0.5);
+  background:rgba(200,144,42,0.12);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:var(--amber);font-weight:700;letter-spacing:.02em;
+  transition:all .18s;
+  transform:translate(-50%,-50%);
+  animation:hotspot-pulse 2s ease-in-out infinite alternate;
+}
+.skull-hotspot:hover:not(.locked){
+  background:rgba(200,144,42,0.3);border-color:var(--amber);transform:translate(-50%,-50%) scale(1.15);
+}
+.skull-hotspot.locked{cursor:default;animation:none}
+.skull-hotspot.correct{border-color:var(--green);background:rgba(90,184,122,0.25);color:var(--green);animation:none}
+.skull-hotspot.wrong{border-color:var(--red);background:rgba(224,80,48,0.2);color:var(--red);animation:node-shake .35s ease}
+.skull-hotspot.reveal{border-color:var(--green);background:rgba(90,184,122,0.15);animation:none}
+@keyframes hotspot-pulse{
+  from{box-shadow:0 0 0 0 rgba(200,144,42,0.3)}
+  to{box-shadow:0 0 4px 6px rgba(200,144,42,0)}
+}
+.skull-legend{
+  display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:320px;
+}
+.skull-leg-item{font-size:11px;color:var(--muted);padding:2px 8px;border-radius:10px;border:1px solid var(--border)}
+
+/* ══ MECHANIC: SYNAPSE — mahjong tiles ══ */
+.mahjong-arena{
+  width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;
+}
+.mahjong-prompt{font-size:12px;color:var(--muted);letter-spacing:.05em}
+.mahjong-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;max-width:340px;
+}
+.mj-tile{
+  aspect-ratio:3/4;border-radius:10px;
+  border:2px solid rgba(200,144,42,0.3);
+  background:linear-gradient(145deg,rgba(35,25,10,0.95),rgba(20,14,5,0.95));
+  cursor:pointer;position:relative;
+  transform-style:preserve-3d;
+  transition:transform .5s cubic-bezier(.34,1.2,.64,1), border-color .3s;
+  box-shadow:3px 3px 12px rgba(0,0,0,0.5);
+}
+.mj-tile:hover:not(.flipped):not(.locked){
+  border-color:var(--amber);transform:translateY(-4px) scale(1.03);
+}
+.mj-tile.flipped{transform:rotateY(180deg)}
+.mj-tile.correct{border-color:var(--green);box-shadow:0 0 20px rgba(90,184,122,0.3)}
+.mj-tile.wrong-tile{border-color:var(--red);animation:tile-shake .4s ease}
+@keyframes tile-shake{
+  0%{transform:rotateY(180deg) translateX(0)}
+  25%{transform:rotateY(180deg) translateX(-5px)}
+  75%{transform:rotateY(180deg) translateX(5px)}
+  100%{transform:rotateY(180deg) translateX(0)}
+}
+.mj-tile.locked{cursor:default}
+.mj-face,.mj-back{
+  position:absolute;inset:0;border-radius:8px;
+  backface-visibility:hidden;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;padding:8px;
+}
+.mj-back{
+  background:linear-gradient(135deg,rgba(200,144,42,0.08),rgba(200,144,42,0.02));
+  font-size:28px;
+}
+.mj-back::after{
+  content:'';position:absolute;inset:6px;border-radius:6px;
+  border:1px solid rgba(200,144,42,0.15);
+}
+.mj-face{
+  transform:rotateY(180deg);
+  background:linear-gradient(145deg,rgba(20,40,20,0.95),rgba(10,20,10,0.95));
+  font-size:11px;color:var(--smoke);text-align:center;line-height:1.35;
+}
+.mj-face.wrong-face{background:linear-gradient(145deg,rgba(40,10,5,0.95),rgba(20,5,2,0.95))}
+.mj-tile.correct .mj-face{background:linear-gradient(145deg,rgba(10,40,20,0.95),rgba(5,25,12,0.95))}
+.mj-icon{font-size:22px;margin-bottom:2px}
+
+/* ══ MECHANIC: END ORGAN — face tap ══ */
+.face-arena{
+  width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.face-map{
+  position:relative;width:240px;height:300px;
+}
+.face-target{
+  position:absolute;cursor:pointer;
+  border-radius:50%;
+  border:2px solid rgba(200,144,42,0.4);
+  background:rgba(200,144,42,0.1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--amber);font-weight:700;text-align:center;
+  transition:all .2s;
+  transform:translate(-50%,-50%);
+  animation:target-breathe 2.2s ease-in-out infinite alternate;
+  line-height:1.2;padding:4px;
+}
+.face-target:hover:not(.locked){
+  background:rgba(200,144,42,0.28);border-color:var(--amber);transform:translate(-50%,-50%) scale(1.1);
+}
+.face-target.locked{cursor:default;animation:none}
+.face-target.correct{border-color:var(--green);background:rgba(90,184,122,0.25);color:var(--green);animation:none}
+.face-target.wrong{border-color:var(--red);background:rgba(224,80,48,0.2);color:var(--red);animation:node-shake .35s ease}
+.face-target.reveal{border-color:var(--green);background:rgba(90,184,122,0.12);animation:none}
+@keyframes target-breathe{
+  from{box-shadow:0 0 0 0 rgba(200,144,42,0.25)}
+  to{box-shadow:0 0 0 8px rgba(200,144,42,0)}
+}
+
+</style>
+</head>
+<body>
+
+<!-- Scene BG -->
+<div id="scene-bg">
+  <div id="scene-img"></div>
+  <div id="scene-overlay"></div>
+  <div id="scene-vignette"></div>
+</div>
+
+<!-- Health bar -->
+<div id="health-bar-wrap" style="display:none">
+  <span id="health-label-icon">🕯</span>
+  <div id="health-track"><div id="health-fill" style="width:100%"></div></div>
+  <span style="font-size:10px;color:var(--muted)">Flame</span>
+</div>
+
+<!-- Timer -->
+<div id="timer-wrap" style="display:none;position:relative">
+  <svg id="timer-svg" width="44" height="44">
+    <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(200,144,42,0.15)" stroke-width="3"/>
+    <circle id="timer-ring" cx="22" cy="22" r="18" fill="none" stroke="#c8902a" stroke-width="3"
+      stroke-dasharray="113" stroke-dashoffset="0" transform="rotate(-90 22 22)"/>
+  </svg>
+  <div id="timer-num">20</div>
+</div>
+
+<!-- LANDING -->
+<div class="screen active" id="screen-landing">
+
+  <!-- Hero section -->
+  <div class="landing-hero">
+    <div class="landing-tag">Head &amp; Neck · Parasympathetic Nervous System</div>
+    <h1 class="landing-title">Follow the <em>Signal</em></h1>
+    <p class="landing-sub">Four ganglia. Four pathways. One nervous system doing things you never noticed.</p>
+  </div>
+
+  <!-- Hook cards — curiosity triggers -->
+  <div class="hook-row" id="hook-row"></div>
+
+  <!-- Divider -->
+  <div class="landing-divider">
+    <span>Choose your pathway to begin</span>
+  </div>
+
+  <!-- Pathway cards -->
+  <div class="pathway-row" id="pathway-row"></div>
+
+  <!-- Avatar + Start -->
+  <div class="bottom-row">
+    <div class="avatar-section">
+      <div class="avatar-label-small">Playing as</div>
+      <div class="avatar-row" id="avatar-row"></div>
+    </div>
+    <button class="start-btn" id="start-btn" disabled onclick="startGame()">Begin pathway →</button>
+  </div>
+
+</div>
+
+<!-- GAME -->
+<div class="screen" id="screen-game">
+  <div class="game-left">
+    <div class="pathway-label">PATHWAY</div>
+    <div class="pathway-name" id="pathway-name-display"></div>
+    <div class="nerve-map" id="nerve-map">
+      <!-- built by JS -->
+    </div>
+  </div>
+  <div class="game-right">
+    <div class="step-label" id="step-label">Step 1 of 4</div>
+    <div class="question-text" id="question-text"></div>
+    <div class="answers-grid" id="answers-grid"></div>
+    <div class="fact-box" id="fact-box"></div>
+    <button class="next-btn" id="next-btn" onclick="nextStep()">Continue →</button>
+  </div>
+</div>
+
+<!-- RESCUE -->
+<div id="rescue-overlay">
+  <div class="rescue-title">Almost there…</div>
+  <div class="rescue-q" id="rescue-q"></div>
+  <div class="rescue-answers" id="rescue-answers"></div>
+</div>
+
+<!-- END -->
+<div class="screen" id="screen-end">
+  <div class="end-title">Pathway Complete</div>
+  <div class="score-badge" id="score-badge">0</div>
+  <div class="end-summary" id="end-summary"></div>
+  <div class="share-txt" id="share-txt" onclick="copyShare()"></div>
+  <button class="restart-btn" onclick="restartGame()">Try another pathway</button>
+</div>
+
+<script>
+// ─── PATHWAY DATA ───────────────────────────────────────────────
+const PATHWAYS = [
+  {
+    id:'ciliary', name:'The Lash', ganglion:'Ciliary Ganglion', cn:'CN III',
+    color:'#d4a830', emoji:'🕯',
+    etym:'Latin cilia — eyelashes',
+    summary:'Miosis · Accommodation',
+    steps:[
+      {
+        label:'Origin',
+        q:'Where do the preganglionic parasympathetic fibres for the ciliary ganglion originate?',
+        answers:['Edinger-Westphal nucleus (CN III)','Dorsal nucleus of vagus','Superior salivatory nucleus','Inferior salivatory nucleus'],
+        correct:0, fact:'The Edinger-Westphal nucleus is the preganglionic parasympathetic nucleus of CN III, located in the midbrain periaqueductal grey.',
+        imgPrompt:'Human midbrain cross-section anatomy, Edinger-Westphal nucleus location, medical illustration, sepia tones, anatomical textbook'
+      },
+      {
+        label:'Foramen',
+        q:'Through which opening do CN III fibres enter the orbit to reach the ciliary ganglion?',
+        answers:['Superior orbital fissure','Optic canal','Inferior orbital fissure','Foramen rotundum'],
+        correct:0, fact:'CN III passes through the superior orbital fissure along with CN IV, V1, and CN VI to enter the orbital cavity.',
+        imgPrompt:'Human skull base superior orbital fissure anatomy, medical illustration, orbital bones, warm sepia tones, anatomical cross section'
+      },
+      {
+        label:'Synapse',
+        q:'Where do the preganglionic fibres synapse?',
+        answers:['Ciliary ganglion (in the orbit)','Pterygopalatine ganglion','Superior cervical ganglion','Otic ganglion'],
+        correct:0, fact:'The ciliary ganglion lies within the posterior orbit, lateral to the optic nerve. It is one of four parasympathetic ganglia of the head.',
+        imgPrompt:'Human orbit anatomy, ciliary ganglion location, posterior orbit, optic nerve, medical illustration, warm amber sepia tones'
+      },
+      {
+        label:'End organ',
+        q:'Which two muscles are innervated by postganglionic fibres from the ciliary ganglion?',
+        answers:['Sphincter pupillae & ciliary muscle','Dilator pupillae & levator palpebrae','Lateral rectus & superior oblique','Lacrimal gland & nasal mucosa'],
+        correct:0, fact:'Sphincter pupillae causes miosis (pupil constriction) and the ciliary muscle controls accommodation by adjusting lens curvature.',
+        imgPrompt:'Human eye anterior segment anatomy, iris sphincter pupillae muscle, ciliary muscle, medical illustration, cross section, warm tones'
+      }
+    ],
+    rescue:{q:'The ciliary ganglion is located in which cavity?',answers:['Orbital cavity','Infratemporal fossa','Pterygopalatine fossa','Middle ear'],correct:0}
+  },
+  {
+    id:'pterygopalatine', name:'The Wing', ganglion:'Pterygopalatine Ganglion', cn:'CN VII (Greater Petrosal)',
+    color:'#8a5eb8', emoji:'🕯',
+    etym:'Greek pteryx — wing',
+    summary:'Lacrimation · Nasal &amp; palatine secretion',
+    steps:[
+      {
+        label:'Origin',
+        q:'Which nucleus provides preganglionic input to the pterygopalatine ganglion?',
+        answers:['Superior salivatory nucleus (CN VII)','Inferior salivatory nucleus (CN IX)','Edinger-Westphal nucleus (CN III)','Dorsal nucleus of vagus'],
+        correct:0, fact:'The superior salivatory nucleus in the pons gives rise to preganglionic fibres that travel via the nervus intermedius portion of CN VII.',
+        imgPrompt:'Human brainstem pons anatomy, superior salivatory nucleus, facial nerve CN VII, medical illustration, sepia anatomical style'
+      },
+      {
+        label:'Foramen',
+        q:'Through which foramen does the greater petrosal nerve exit the middle cranial fossa?',
+        answers:['Hiatus of the facial canal','Foramen ovale','Foramen spinosum','Internal acoustic meatus'],
+        correct:0, fact:'The greater petrosal nerve exits the facial canal hiatus on the anterior surface of the petrous temporal bone, crosses the middle cranial fossa floor.',
+        imgPrompt:'Human skull base middle cranial fossa, hiatus of facial canal, petrous temporal bone anatomy, medical illustration, warm sepia'
+      },
+      {
+        label:'Synapse',
+        q:'Where do the fibres synapse after joining the nerve of the pterygoid canal?',
+        answers:['Pterygopalatine ganglion (in pterygopalatine fossa)','Otic ganglion','Submandibular ganglion','Ciliary ganglion'],
+        correct:0, fact:'The nerve of the pterygoid canal (Vidian nerve) carries preganglionic fibres to the pterygopalatine ganglion, suspended from CN V2 in the pterygopalatine fossa.',
+        imgPrompt:'Human skull pterygopalatine fossa anatomy, pterygopalatine ganglion, maxillary nerve, medical illustration, anatomical cross section'
+      },
+      {
+        label:'End organ',
+        q:'Which of the following is NOT a target of the pterygopalatine ganglion?',
+        answers:['Parotid gland','Lacrimal gland','Nasal mucosa glands','Palatine glands'],
+        correct:0, fact:'The parotid gland is supplied by the otic ganglion (CN IX pathway). The pterygopalatine ganglion supplies lacrimal, nasal, and palatine glands.',
+        imgPrompt:'Human head and neck anatomy, lacrimal gland orbit, nasal cavity mucosa, palatine glands, medical illustration, warm tones'
+      }
+    ],
+    rescue:{q:'The pterygopalatine ganglion hangs from which cranial nerve?',answers:['CN V2 (Maxillary)','CN V3 (Mandibular)','CN VII (Facial)','CN IX (Glossopharyngeal)'],correct:0}
+  },
+  {
+    id:'submandibular', name:'The Jaw', ganglion:'Submandibular Ganglion', cn:'CN VII (Chorda Tympani)',
+    color:'#3a8a6a', emoji:'🕯',
+    etym:'Latin mandibula — jaw',
+    summary:'Sublingual &amp; submandibular salivation',
+    steps:[
+      {
+        label:'Origin',
+        q:'The submandibular ganglion receives preganglionic fibres from which nucleus?',
+        answers:['Superior salivatory nucleus (CN VII)','Inferior salivatory nucleus (CN IX)','Edinger-Westphal (CN III)','Dorsal motor nucleus of X'],
+        correct:0, fact:'Both the pterygopalatine and submandibular ganglia receive preganglionic input from the superior salivatory nucleus via different branches of CN VII.',
+        imgPrompt:'Human brainstem anatomy, facial nerve nucleus, pons cross section, medical textbook illustration, warm sepia anatomical style'
+      },
+      {
+        label:'Foramen',
+        q:'Through which structure does the chorda tympani pass to exit the skull?',
+        answers:['Petrotympanic fissure','Foramen ovale','Stylomastoid foramen','Internal acoustic meatus'],
+        correct:0, fact:'The chorda tympani traverses the middle ear between the malleus and incus, then exits via the petrotympanic fissure into the infratemporal fossa.',
+        imgPrompt:'Human middle ear anatomy, chorda tympani nerve, petrotympanic fissure, tympanic membrane, medical illustration, detailed anatomy'
+      },
+      {
+        label:'Synapse',
+        q:'After joining the lingual nerve, where do fibres synapse?',
+        answers:['Submandibular ganglion (suspended from lingual nerve)','Otic ganglion','Pterygopalatine ganglion','Ciliary ganglion'],
+        correct:0, fact:'The submandibular ganglion is suspended from the lingual nerve (CN V3) in the floor of the mouth, just above the submandibular gland.',
+        imgPrompt:'Human floor of mouth anatomy, submandibular ganglion, lingual nerve, submandibular gland, medical illustration, anatomical cross section'
+      },
+      {
+        label:'End organ',
+        q:'Which glands are innervated by postganglionic fibres from the submandibular ganglion?',
+        answers:['Submandibular & sublingual salivary glands','Parotid gland only','Lacrimal and sublingual glands','All three major salivary glands'],
+        correct:0, fact:'Postganglionic fibres supply the submandibular gland directly and travel with the lingual nerve to reach the sublingual gland.',
+        imgPrompt:'Human submandibular gland anatomy, sublingual gland, floor of mouth, salivary gland histology, medical illustration, warm amber tones'
+      }
+    ],
+    rescue:{q:'The chorda tympani is a branch of which cranial nerve?',answers:['CN VII (Facial)','CN V3 (Mandibular)','CN IX (Glossopharyngeal)','CN X (Vagus)'],correct:0}
+  },
+  {
+    id:'otic', name:'The Ear', ganglion:'Otic Ganglion', cn:'CN IX (Lesser Petrosal)',
+    color:'#c84a30', emoji:'🕯',
+    etym:'Greek otikos — of the ear',
+    summary:'Parotid salivation',
+    steps:[
+      {
+        label:'Origin',
+        q:'Which nucleus provides preganglionic parasympathetic fibres for the otic ganglion?',
+        answers:['Inferior salivatory nucleus (CN IX)','Superior salivatory nucleus (CN VII)','Edinger-Westphal nucleus (CN III)','Dorsal nucleus of vagus (CN X)'],
+        correct:0, fact:'The inferior salivatory nucleus in the medulla/pons junction gives rise to preganglionic fibres carried by CN IX.',
+        imgPrompt:'Human medulla oblongata anatomy cross section, inferior salivatory nucleus, CN IX glossopharyngeal nerve origin, medical illustration'
+      },
+      {
+        label:'Foramen',
+        q:'Through which foramen does the lesser petrosal nerve exit the skull to reach the otic ganglion?',
+        answers:['Foramen ovale','Foramen spinosum','Jugular foramen','Foramen lacerum'],
+        correct:0, fact:'The lesser petrosal nerve exits the skull through the foramen ovale (or a small canal near it) to synapse in the otic ganglion.',
+        imgPrompt:'Human skull base anatomy, foramen ovale, middle cranial fossa, sphenoid bone, medical illustration, detailed anatomical cross section'
+      },
+      {
+        label:'Synapse',
+        q:'Where is the otic ganglion located?',
+        answers:['Infratemporal fossa, just below foramen ovale','Pterygopalatine fossa','Floor of the orbit','Posterior cranial fossa'],
+        correct:0, fact:'The otic ganglion lies in the infratemporal fossa immediately below the foramen ovale, medial to the mandibular nerve (CN V3).',
+        imgPrompt:'Human infratemporal fossa anatomy, otic ganglion location, mandibular nerve, medial pterygoid muscle, medical illustration, warm tones'
+      },
+      {
+        label:'End organ',
+        q:'What is the primary secretomotor target of the otic ganglion?',
+        answers:['Parotid gland (via auriculotemporal nerve)','Submandibular gland','Lacrimal gland','Sublingual gland'],
+        correct:0, fact:'Postganglionic fibres join the auriculotemporal nerve (CN V3) to supply secretomotor innervation to the parotid gland. Damage can cause Frey\'s syndrome.',
+        imgPrompt:'Human parotid gland anatomy, auriculotemporal nerve, parotid region, surgical anatomy, medical illustration, warm sepia tones'
+      }
+    ],
+    rescue:{q:'Frey\'s syndrome (gustatory sweating) is a complication of surgery near which gland?',answers:['Parotid gland','Submandibular gland','Sublingual gland','Lacrimal gland'],correct:0}
+  }
+];
+
+const AVATARS = [
+  {id:'alex',label:'Alex',url:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2260%22%20fill%3D%22%23b6e3f4%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2242%22%20rx%3D%2228%22%20ry%3D%2226%22%20fill%3D%22%233d2314%22/%3E%20%3Crect%20x%3D%2232%22%20y%3D%2236%22%20width%3D%2256%22%20height%3D%2214%22%20rx%3D%222%22%20fill%3D%22%233d2314%22/%3E%20%3Crect%20x%3D%2232%22%20y%3D%2236%22%20width%3D%2220%22%20height%3D%2228%22%20rx%3D%224%22%20fill%3D%22%233d2314%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2272%22%20rx%3D%2226%22%20ry%3D%2230%22%20fill%3D%22%23f2c896%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2254%22%20rx%3D%2224%22%20ry%3D%2226%22%20fill%3D%22%23f2c896%22/%3E%20%3Cellipse%20cx%3D%2246%22%20cy%3D%2268%22%20rx%3D%225%22%20ry%3D%223.5%22%20fill%3D%22%23f4b0b0%22%20opacity%3D%220.45%22/%3E%3Cellipse%20cx%3D%2274%22%20cy%3D%2268%22%20rx%3D%225%22%20ry%3D%223.5%22%20fill%3D%22%23f4b0b0%22%20opacity%3D%220.45%22/%3E%20%3Cpath%20d%3D%22M43%2C52%20Q50%2C48%2056%2C52%22%20stroke%3D%22%233d2314%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cpath%20d%3D%22M64%2C52%20Q70%2C48%2077%2C52%22%20stroke%3D%22%233d2314%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cellipse%20cx%3D%2250%22%20cy%3D%2260%22%20rx%3D%225.5%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%20%3Cellipse%20cx%3D%2270%22%20cy%3D%2260%22%20rx%3D%225.5%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%234a6fa5%22/%3E%20%3Ccircle%20cx%3D%2270%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%234a6fa5%22/%3E%20%3Ccircle%20cx%3D%2251%22%20cy%3D%2260%22%20r%3D%221.4%22%20fill%3D%22white%22/%3E%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2260%22%20r%3D%221.4%22%20fill%3D%22white%22/%3E%20%3Cpath%20d%3D%22M52%2C73%20Q60%2C79%2068%2C73%22%20stroke%3D%22%23c07070%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Crect%20x%3D%2242%22%20y%3D%2255%22%20width%3D%2214%22%20height%3D%2211%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%23555%22%20stroke-width%3D%221.5%22/%3E%20%3Crect%20x%3D%2262%22%20y%3D%2255%22%20width%3D%2214%22%20height%3D%2211%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%23555%22%20stroke-width%3D%221.5%22/%3E%20%3Cline%20x1%3D%2256%22%20y1%3D%2260%22%20x2%3D%2262%22%20y2%3D%2260%22%20stroke%3D%22%23555%22%20stroke-width%3D%221.5%22/%3E%20%3Cline%20x1%3D%2242%22%20y1%3D%2260%22%20x2%3D%2237%22%20y2%3D%2258%22%20stroke%3D%22%23555%22%20stroke-width%3D%221.5%22/%3E%20%3Cline%20x1%3D%2276%22%20y1%3D%2260%22%20x2%3D%2281%22%20y2%3D%2258%22%20stroke%3D%22%23555%22%20stroke-width%3D%221.5%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2282%22%20rx%3D%2212%22%20ry%3D%226%22%20fill%3D%22%23f2c896%22/%3E%20%3C/svg%3E'},
+  {id:'sam',label:'Sam',url:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2260%22%20fill%3D%22%23c0aede%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2240%22%20rx%3D%2227%22%20ry%3D%2222%22%20fill%3D%22%231a0a00%22/%3E%20%3Ccircle%20cx%3D%2238%22%20cy%3D%2246%22%20r%3D%229%22%20fill%3D%22%231a0a00%22/%3E%20%3Ccircle%20cx%3D%2282%22%20cy%3D%2246%22%20r%3D%229%22%20fill%3D%22%231a0a00%22/%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2234%22%20r%3D%228%22%20fill%3D%22%231a0a00%22/%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2230%22%20r%3D%229%22%20fill%3D%22%231a0a00%22/%3E%20%3Ccircle%20cx%3D%2276%22%20cy%3D%2234%22%20r%3D%228%22%20fill%3D%22%231a0a00%22/%3E%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2228%22%20r%3D%226%22%20fill%3D%22%231a0a00%22/%3E%20%3Ccircle%20cx%3D%2270%22%20cy%3D%2228%22%20r%3D%226%22%20fill%3D%22%231a0a00%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2272%22%20rx%3D%2226%22%20ry%3D%2230%22%20fill%3D%22%23ae5d29%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2254%22%20rx%3D%2224%22%20ry%3D%2226%22%20fill%3D%22%23ae5d29%22/%3E%20%3Cpath%20d%3D%22M42%2C51%20Q50%2C46%2057%2C51%22%20stroke%3D%22%231a0a00%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cpath%20d%3D%22M63%2C51%20Q70%2C46%2078%2C51%22%20stroke%3D%22%231a0a00%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cellipse%20cx%3D%2250%22%20cy%3D%2260%22%20rx%3D%225.5%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%20%3Cellipse%20cx%3D%2270%22%20cy%3D%2260%22%20rx%3D%225.5%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%232d1b00%22/%3E%20%3Ccircle%20cx%3D%2270%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%232d1b00%22/%3E%20%3Ccircle%20cx%3D%2251%22%20cy%3D%2261%22%20r%3D%221.4%22%20fill%3D%22white%22/%3E%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2261%22%20r%3D%221.4%22%20fill%3D%22white%22/%3E%20%3Cpath%20d%3D%22M48%2C74%20Q60%2C84%2072%2C74%22%20stroke%3D%22%23c07070%22%20stroke-width%3D%222.5%22%20fill%3D%22%23e08888%22%20stroke-linecap%3D%22round%22/%3E%20%3Cpath%20d%3D%22M50%2C74%20Q60%2C80%2070%2C74%22%20fill%3D%22%23e08888%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2282%22%20rx%3D%2212%22%20ry%3D%226%22%20fill%3D%22%23ae5d29%22/%3E%20%3C/svg%3E'},
+  {id:'jordan',label:'Jordan',url:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2260%22%20fill%3D%22%23d1d4f9%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2242%22%20rx%3D%2228%22%20ry%3D%2224%22%20fill%3D%22%23b5651d%22/%3E%20%3Cellipse%20cx%3D%2242%22%20cy%3D%2238%22%20rx%3D%2216%22%20ry%3D%2210%22%20fill%3D%22%23b5651d%22/%3E%20%3Cpath%20d%3D%22M32%2C44%20Q38%2C28%2070%2C32%20Q80%2C34%2084%2C44%22%20fill%3D%22%23b5651d%22/%3E%20%3Cpath%20d%3D%22M32%2C44%20Q34%2C36%2050%2C34%20Q38%2C42%2036%2C50%22%20fill%3D%22%23b5651d%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2272%22%20rx%3D%2226%22%20ry%3D%2230%22%20fill%3D%22%23d08b5b%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2254%22%20rx%3D%2224%22%20ry%3D%2226%22%20fill%3D%22%23d08b5b%22/%3E%20%3Cellipse%20cx%3D%2247%22%20cy%3D%2268%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23e8a070%22%20opacity%3D%220.4%22/%3E%3Cellipse%20cx%3D%2273%22%20cy%3D%2268%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23e8a070%22%20opacity%3D%220.4%22/%3E%20%3Cpath%20d%3D%22M42%2C51%20Q50%2C48%2056%2C52%22%20stroke%3D%22%238b4513%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cpath%20d%3D%22M64%2C49%20Q71%2C44%2078%2C48%22%20stroke%3D%22%238b4513%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cellipse%20cx%3D%2250%22%20cy%3D%2260%22%20rx%3D%225.5%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%20%3Cellipse%20cx%3D%2270%22%20cy%3D%2260%22%20rx%3D%225.5%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%235c3317%22/%3E%20%3Ccircle%20cx%3D%2270%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%235c3317%22/%3E%20%3Ccircle%20cx%3D%2251%22%20cy%3D%2261%22%20r%3D%221.4%22%20fill%3D%22white%22/%3E%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2261%22%20r%3D%221.4%22%20fill%3D%22white%22/%3E%20%3Cpath%20d%3D%22M54%2C74%20Q62%2C78%2070%2C72%22%20stroke%3D%22%23c07070%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2282%22%20rx%3D%2212%22%20ry%3D%226%22%20fill%3D%22%23d08b5b%22/%3E%20%3C/svg%3E'},
+  {id:'maya',label:'Maya',url:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2260%22%20fill%3D%22%23ffd5dc%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2242%22%20rx%3D%2228%22%20ry%3D%2228%22%20fill%3D%22%230d0d0d%22/%3E%20%3Crect%20x%3D%2232%22%20y%3D%2246%22%20width%3D%2210%22%20height%3D%2242%22%20rx%3D%225%22%20fill%3D%22%230d0d0d%22/%3E%20%3Crect%20x%3D%2278%22%20y%3D%2246%22%20width%3D%2210%22%20height%3D%2242%22%20rx%3D%225%22%20fill%3D%22%230d0d0d%22/%3E%20%3Cpath%20d%3D%22M32%2C56%20Q26%2C70%2034%2C80%20Q28%2C90%2036%2C96%22%20stroke%3D%22%230d0d0d%22%20stroke-width%3D%229%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cpath%20d%3D%22M88%2C56%20Q94%2C70%2086%2C80%20Q92%2C90%2084%2C96%22%20stroke%3D%22%230d0d0d%22%20stroke-width%3D%229%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Crect%20x%3D%2238%22%20y%3D%2286%22%20width%3D%2244%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%230d0d0d%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2272%22%20rx%3D%2226%22%20ry%3D%2230%22%20fill%3D%22%23f0c27f%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2254%22%20rx%3D%2224%22%20ry%3D%2226%22%20fill%3D%22%23f0c27f%22/%3E%20%3Cellipse%20cx%3D%2246%22%20cy%3D%2268%22%20rx%3D%226%22%20ry%3D%224%22%20fill%3D%22%23f4a0a0%22%20opacity%3D%220.5%22/%3E%3Cellipse%20cx%3D%2274%22%20cy%3D%2268%22%20rx%3D%226%22%20ry%3D%224%22%20fill%3D%22%23f4a0a0%22%20opacity%3D%220.5%22/%3E%20%3Cpath%20d%3D%22M43%2C52%20Q50%2C48%2056%2C51%22%20stroke%3D%22%23333%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cpath%20d%3D%22M64%2C51%20Q70%2C48%2077%2C52%22%20stroke%3D%22%23333%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cellipse%20cx%3D%2250%22%20cy%3D%2260%22%20rx%3D%225.5%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%20%3Cellipse%20cx%3D%2270%22%20cy%3D%2260%22%20rx%3D%225.5%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%232c1810%22/%3E%20%3Ccircle%20cx%3D%2270%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%232c1810%22/%3E%20%3Ccircle%20cx%3D%2251%22%20cy%3D%2261%22%20r%3D%221.4%22%20fill%3D%22white%22/%3E%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2261%22%20r%3D%221.4%22%20fill%3D%22white%22/%3E%20%3Cpath%20d%3D%22M51%2C73%20Q60%2C80%2069%2C73%22%20stroke%3D%22%23d08888%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2282%22%20rx%3D%2212%22%20ry%3D%226%22%20fill%3D%22%23f0c27f%22/%3E%20%3C/svg%3E'},
+  {id:'kai',label:'Kai',url:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2260%22%20fill%3D%22%23b6e3f4%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2240%22%20rx%3D%2227%22%20ry%3D%2220%22%20fill%3D%22%230d0d0d%22/%3E%20%3Crect%20x%3D%2233%22%20y%3D%2234%22%20width%3D%2254%22%20height%3D%2210%22%20rx%3D%222%22%20fill%3D%22%230d0d0d%22/%3E%20%3Crect%20x%3D%2233%22%20y%3D%2236%22%20width%3D%228%22%20height%3D%2224%22%20rx%3D%224%22%20fill%3D%22%230d0d0d%22/%3E%20%3Crect%20x%3D%2279%22%20y%3D%2236%22%20width%3D%228%22%20height%3D%2224%22%20rx%3D%224%22%20fill%3D%22%230d0d0d%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2272%22%20rx%3D%2226%22%20ry%3D%2230%22%20fill%3D%22%23614335%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2254%22%20rx%3D%2224%22%20ry%3D%2226%22%20fill%3D%22%23614335%22/%3E%20%3Cline%20x1%3D%2242%22%20y1%3D%2251%22%20x2%3D%2257%22%20y2%3D%2251%22%20stroke%3D%22%230d0d0d%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22/%3E%20%3Cline%20x1%3D%2263%22%20y1%3D%2251%22%20x2%3D%2278%22%20y2%3D%2251%22%20stroke%3D%22%230d0d0d%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22/%3E%20%3Cellipse%20cx%3D%2250%22%20cy%3D%2260%22%20rx%3D%225.5%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%20%3Cellipse%20cx%3D%2270%22%20cy%3D%2260%22%20rx%3D%225.5%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%231a0a00%22/%3E%20%3Ccircle%20cx%3D%2270%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%231a0a00%22/%3E%20%3Ccircle%20cx%3D%2251%22%20cy%3D%2261%22%20r%3D%221.4%22%20fill%3D%22white%22/%3E%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2261%22%20r%3D%221.4%22%20fill%3D%22white%22/%3E%20%3Cpath%20d%3D%22M51%2C73%20Q60%2C77%2069%2C73%22%20stroke%3D%22%23a06060%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2282%22%20rx%3D%2212%22%20ry%3D%226%22%20fill%3D%22%23614335%22/%3E%20%3C/svg%3E'},
+  {id:'river',label:'River',url:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2260%22%20fill%3D%22%23c1f4c5%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2240%22%20rx%3D%2229%22%20ry%3D%2226%22%20fill%3D%22%23c8a415%22/%3E%20%3Cpath%20d%3D%22M31%2C50%20Q28%2C34%2042%2C28%20Q36%2C38%2038%2C48%22%20fill%3D%22%23c8a415%22/%3E%20%3Cpath%20d%3D%22M89%2C50%20Q92%2C34%2078%2C28%20Q84%2C38%2082%2C48%22%20fill%3D%22%23c8a415%22/%3E%20%3Cpath%20d%3D%22M38%2C28%20Q50%2C18%2072%2C20%20Q84%2C26%2082%2C28%20Q68%2C22%2052%2C24%20Q40%2C28%2038%2C36%20Z%22%20fill%3D%22%23c8a415%22/%3E%20%3Cpath%20d%3D%22M42%2C26%20Q46%2C20%2056%2C19%22%20stroke%3D%22%23c8a415%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cpath%20d%3D%22M64%2C19%20Q72%2C20%2076%2C26%22%20stroke%3D%22%23c8a415%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cpath%20d%3D%22M50%2C20%20Q60%2C14%2070%2C20%22%20stroke%3D%22%23d4b020%22%20stroke-width%3D%225%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2272%22%20rx%3D%2226%22%20ry%3D%2230%22%20fill%3D%22%23edb98a%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2254%22%20rx%3D%2224%22%20ry%3D%2226%22%20fill%3D%22%23edb98a%22/%3E%20%3Ccircle%20cx%3D%2246%22%20cy%3D%2266%22%20r%3D%221.5%22%20fill%3D%22%23c8853a%22%20opacity%3D%220.6%22/%3E%20%3Ccircle%20cx%3D%2252%22%20cy%3D%2269%22%20r%3D%221.2%22%20fill%3D%22%23c8853a%22%20opacity%3D%220.5%22/%3E%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2268%22%20r%3D%221.2%22%20fill%3D%22%23c8853a%22%20opacity%3D%220.5%22/%3E%20%3Ccircle%20cx%3D%2274%22%20cy%3D%2266%22%20r%3D%221.5%22%20fill%3D%22%23c8853a%22%20opacity%3D%220.6%22/%3E%20%3Ccircle%20cx%3D%2268%22%20cy%3D%2269%22%20r%3D%221.2%22%20fill%3D%22%23c8853a%22%20opacity%3D%220.5%22/%3E%20%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%221.2%22%20fill%3D%22%23c8853a%22%20opacity%3D%220.5%22/%3E%20%3Cpath%20d%3D%22M43%2C51%20Q50%2C46%2056%2C50%22%20stroke%3D%22%23a08010%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cpath%20d%3D%22M64%2C50%20Q70%2C46%2077%2C51%22%20stroke%3D%22%23a08010%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cellipse%20cx%3D%2250%22%20cy%3D%2260%22%20rx%3D%225.5%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%20%3Cellipse%20cx%3D%2270%22%20cy%3D%2260%22%20rx%3D%225.5%22%20ry%3D%226%22%20fill%3D%22white%22/%3E%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%233b6e3b%22/%3E%20%3Ccircle%20cx%3D%2270%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%233b6e3b%22/%3E%20%3Ccircle%20cx%3D%2251%22%20cy%3D%2260%22%20r%3D%221.4%22%20fill%3D%22white%22/%3E%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2260%22%20r%3D%221.4%22%20fill%3D%22white%22/%3E%20%3Cpath%20d%3D%22M50%2C74%20Q60%2C82%2070%2C74%22%20stroke%3D%22%23c07070%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2282%22%20rx%3D%2212%22%20ry%3D%226%22%20fill%3D%22%23edb98a%22/%3E%20%3C/svg%3E'},
+];
+
+// ─── STATE ──────────────────────────────────────────────────────
+let selectedPathway = -1, selectedAvatar = -1;
+let health = 100, stepIdx = 0, score = 0, totalQ = 0;
+let timerInterval = null, timerSecs = 20;
+let currentPathway = null;
+let pendingRescue = false;
+
+// ─── LANDING BUILD ───────────────────────────────────────────────
+const HOOKS = [
+  { icon:'👁',  q:'Why does your pupil shrink the moment you look at a bright screen?' },
+  { icon:'😢', q:'Why do you cry when you eat something painfully spicy?' },
+  { icon:'🍕', q:'Why does your mouth water the instant you smell food cooking?' },
+  { icon:'👂', q:'Why does a swollen parotid gland make your jaw ache when you eat?' },
+];
+
+function buildLanding(){
+  // Hook cards
+  const hr = document.getElementById('hook-row');
+  HOOKS.forEach(h => {
+    const d = document.createElement('div');
+    d.className = 'hook-card';
+    d.innerHTML = `<span class="hook-icon">${h.icon}</span><div class="hook-q">${h.q}</div><div class="hook-a">Play to find out →</div>`;
+    hr.appendChild(d);
+  });
+
+  // Pathway cards
+  const pr = document.getElementById('pathway-row');
+  PATHWAYS.forEach((p,i)=>{
+    const d = document.createElement('div');
+    d.className = 'pathway-card';
+    d.innerHTML = `
+      <div class="pc-name" style="color:${p.color}">${p.name}</div>
+      <div class="pc-etym">${p.etym}</div>`;
+    d.onclick = ()=>selectPathway(i, d);
+    pr.appendChild(d);
+  });
+
+  // Avatar row — DiceBear illustrated avatars
+  const ar = document.getElementById('avatar-row');
+  AVATARS.forEach((a,i)=>{
+    const d = document.createElement('div');
+    d.className='avatar-pick';
+    d.innerHTML=`<img src="${a.url}" alt="${a.label}" loading="lazy"><span class="avatar-label">${a.label}</span>`;
+    d.onclick=()=>selectAvatar(i, d);
+    ar.appendChild(d);
+  });
+}
+
+function selectPathway(i, el){
+  selectedPathway=i;
+  document.querySelectorAll('.pathway-card').forEach(c=>c.classList.remove('chosen'));
+  el.classList.add('chosen');
+  checkStart();
+}
+
+function selectAvatar(i, el){
+  selectedAvatar=i;
+  document.querySelectorAll('.avatar-pick').forEach(c=>c.classList.remove('chosen'));
+  el.classList.add('chosen');
+  checkStart();
+}
+
+function checkStart(){
+  document.getElementById('start-btn').disabled = (selectedPathway<0 || selectedAvatar<0);
+}
+
+// ─── ANATOMY BACKGROUND IMAGES (Gray's Anatomy / Wikimedia Commons) ──
+const STEP_IMAGES = {
+  'ciliary-0':          'https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Gray711.png/640px-Gray711.png',
+  'ciliary-1':          'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Gray787.png/640px-Gray787.png',
+  'ciliary-2':          'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Gray776.png/640px-Gray776.png',
+  'ciliary-3':          'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Schematic_diagram_of_the_human_eye_en.svg/640px-Schematic_diagram_of_the_human_eye_en.svg.png',
+  'pterygopalatine-0':  'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Gray694.png/640px-Gray694.png',
+  'pterygopalatine-1':  'https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Gray192.png/640px-Gray192.png',
+  'pterygopalatine-2':  'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Gray779.png/640px-Gray779.png',
+  'pterygopalatine-3':  'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Gray896.png/640px-Gray896.png',
+  'submandibular-0':    'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Gray694.png/640px-Gray694.png',
+  'submandibular-1':    'https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Gray907.png/640px-Gray907.png',
+  'submandibular-2':    'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Gray783.png/640px-Gray783.png',
+  'submandibular-3':    'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Gray1024.png/640px-Gray1024.png',
+  'otic-0':             'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Gray700.png/640px-Gray700.png',
+  'otic-1':             'https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Gray192.png/640px-Gray192.png',
+  'otic-2':             'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Gray778.png/640px-Gray778.png',
+  'otic-3':             'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Gray1023.png/640px-Gray1023.png',
+};
+
+async function generateBgImage(prompt, stepKey){
+  const url = STEP_IMAGES[stepKey];
+  if(url) applyBgImage(url);
+}
+
+function applyBgImage(url){
+  const el = document.getElementById('scene-img');
+  el.style.backgroundImage = `url(${url})`;
+  el.classList.add('visible');
+}
+
+function clearBgImage(){
+  const el = document.getElementById('scene-img');
+  el.classList.remove('visible');
+  el.style.backgroundImage = '';
+}
+
+// ─── SVG FALLBACK BG COLOURS ─────────────────────────────────────
+const FOSSA_COLORS = {
+  'Origin':'rgba(40,20,5,1)',
+  'Foramen':'rgba(20,30,40,1)',
+  'Synapse':'rgba(30,15,40,1)',
+  'End organ':'rgba(10,30,15,1)'
+};
+
+function setFallbackBg(stepLabel){
+  const c = FOSSA_COLORS[stepLabel] || 'rgba(10,7,4,1)';
+  document.getElementById('scene-bg').style.background = c;
+}
+
+// ─── GAME START ──────────────────────────────────────────────────
+function startGame(){
+  currentPathway = PATHWAYS[selectedPathway];
+  stepIdx = 0; health = 100; score = 0; totalQ = 0;
+
+  // avatar set in buildNerveMap
+  document.getElementById('pathway-name-display').innerHTML = `${currentPathway.name}<div style="font-size:11px;color:var(--muted);font-family:'Lato',sans-serif;margin-top:4px">${currentPathway.ganglion}</div>`;
+
+  switchScreen('screen-game');
+  document.getElementById('health-bar-wrap').style.display='flex';
+  document.getElementById('timer-wrap').style.display='block';
+
+  buildProgressTrack();
+  showStep();
+}
+
+function switchScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── NERVE MAP ───────────────────────────────────────────────────
+const STOP_ICONS = {
+  'Origin':   '🧠',
+  'Foramen':  '💀',
+  'Synapse':  '⚡',
+  'End organ':'👁',
+};
+// Per-pathway end organ icons
+const END_ICONS = {
+  ciliary:        '👁',
+  pterygopalatine:'😢',
+  submandibular:  '💧',
+  otic:           '🦷',
+};
+
+function buildProgressTrack(){
+  const map = document.getElementById('nerve-map');
+  map.innerHTML = '';
+
+  // Stop positions — we'll place avatar using top %
+  currentPathway.steps.forEach((s, i) => {
+    const stop = document.createElement('div');
+    stop.className = 'map-stop' + (i===0?' current':'');
+    stop.id = `ms-${i}`;
+
+    const icon = i === currentPathway.steps.length-1
+      ? (END_ICONS[currentPathway.id] || '🎯')
+      : (STOP_ICONS[s.label] || '●');
+
+    const sublabels = {
+      'Origin':   'preganglionic nucleus',
+      'Foramen':  'through the skull',
+      'Synapse':  'parasympathetic ganglion',
+      'End organ': 'target organ',
+    };
+
+    stop.innerHTML = `
+      <div class="map-node" id="mn-${i}">
+        <span class="node-icon">${icon}</span>
+      </div>
+      <div class="map-stop-info">
+        <div class="map-stop-label">${s.label}</div>
+        <div class="map-stop-sublabel">${sublabels[s.label]||''}</div>
+      </div>`;
+    map.appendChild(stop);
+  });
+
+  // Avatar element — DiceBear image floats over the map
+  const av = document.createElement('div');
+  av.className = 'map-avatar';
+  av.id = 'map-avatar';
+  av.innerHTML = `<img class="map-avatar-img" src="${AVATARS[selectedAvatar].url}" alt="${AVATARS[selectedAvatar].label}">`;
+  map.appendChild(av);
+
+  positionAvatar(0, false);
+}
+
+function positionAvatar(stopIdx, animate){
+  const av = document.getElementById('map-avatar');
+  if(!av) return;
+  const stops = document.querySelectorAll('.map-stop');
+  if(!stops[stopIdx]) return;
+  const map = document.getElementById('nerve-map');
+  const mapRect = map.getBoundingClientRect();
+  const stopRect = stops[stopIdx].getBoundingClientRect();
+  const topPx = stopRect.top - mapRect.top + (stopRect.height/2) - 19;
+  av.style.top = topPx + 'px';
+  if(animate){
+    av.classList.remove('anim-correct','anim-wrong','anim-arrive');
+    void av.offsetWidth;
+    av.classList.add(stopIdx >= currentPathway.steps.length ? 'anim-arrive' : 'anim-correct');
+  }
+}
+
+function updateProgressTrack(){
+  currentPathway.steps.forEach((s,i)=>{
+    const el = document.getElementById(`ms-${i}`);
+    if(!el) return;
+    const base = 'map-stop';
+    el.className = base + (i<stepIdx?' done':i===stepIdx?' current':'');
+  });
+  positionAvatar(Math.min(stepIdx, currentPathway.steps.length-1), false);
+}
+
+// ─── STEP DISPLAY ────────────────────────────────────────────────
+function showStep(){
+  if(stepIdx >= currentPathway.steps.length){ endGame(); return; }
+
+  const step = currentPathway.steps[stepIdx];
+  totalQ++;
+
+  document.getElementById('step-label').textContent = `Step ${stepIdx+1} of ${currentPathway.steps.length} · ${step.label}`;
+  document.getElementById('question-text').textContent = step.q;
+
+  // Re-animate
+  ['question-text','answers-grid'].forEach(id=>{
+    const el = document.getElementById(id);
+    el.style.animation='none'; void el.offsetWidth;
+    el.style.animation='';
+  });
+
+  const grid = document.getElementById('answers-grid');
+  grid.innerHTML = '';
+  renderMechanic(grid, step, stepIdx);
+
+  document.getElementById('fact-box').className = 'fact-box';
+  document.getElementById('fact-box').textContent = '';
+  const nb = document.getElementById('next-btn');
+  nb.className = 'next-btn';
+
+  updateProgressTrack();
+  updateHealthBar();
+  startTimer();
+
+  // Generate background image
+  setFallbackBg(step.label);
+  generateBgImage(step.imgPrompt, `${currentPathway.id}-${stepIdx}`);
+}
+
+function shuffleAnswers(answers, correctIdx){
+  const items = answers.map((text,i)=>({text, isCorrect: i===correctIdx}));
+  for(let i=items.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [items[i],items[j]]=[items[j],items[i]];
+  }
+  return items;
+}
+
+// ─── ANSWER HANDLING (unified) ───────────────────────────────────
+function handleAnswer(isCorrect, fact){
+  clearTimer();
+
+  if(isCorrect){
+    score++;
+    animateAvatar('forward');
+    health = Math.min(100, health + 5);
+  } else {
+    animateAvatar('back');
+    health = Math.max(0, health - 20);
+  }
+
+  updateHealthBar();
+
+  const fb = document.getElementById('fact-box');
+  fb.textContent = fact;
+  fb.classList.add('show');
+
+  document.getElementById('next-btn').classList.add('visible');
+
+  if(health <= 25 && !pendingRescue && stepIdx < currentPathway.steps.length-1){
+    pendingRescue = true;
+    setTimeout(showRescue, 1200);
+  }
+}
+
+// ─── MECHANIC DISPATCHER ─────────────────────────────────────────
+function renderMechanic(container, step, sIdx){
+  const label = step.label;
+  if(label === 'Origin')   renderSignalDrag(container, step);
+  else if(label === 'Foramen') renderForamenHotspot(container, step);
+  else if(label === 'Synapse') renderMahjong(container, step);
+  else                         renderFaceTap(container, step);
+}
+
+// ══ MECHANIC 1: ORIGIN — Signal nodes (tap to route signal) ══════
+function renderSignalDrag(container, step){
+  const shuffled = shuffleAnswers(step.answers, step.correct);
+  const div = document.createElement('div');
+  div.className = 'signal-arena';
+  div.innerHTML = '<div class="signal-track" id="sig-track"></div>';
+  container.appendChild(div);
+  const track = div.querySelector('#sig-track');
+
+  const regions = ['Midbrain','Pons','Medulla','Pons'];
+
+  shuffled.forEach(({text, isCorrect}, i) => {
+    const node = document.createElement('div');
+    node.className = 'signal-node';
+    node.style.animationDelay = `${i * 0.07}s`;
+    node.innerHTML = `
+      <div class="sig-pulse"></div>
+      <div class="sig-label">${text}</div>
+      <div class="sig-region">${regions[i] || ''}</div>`;
+    node.onclick = () => {
+      if(node.classList.contains('locked')) return;
+      // Lock all
+      track.querySelectorAll('.signal-node').forEach(n => {
+        n.classList.add('locked');
+        n.querySelector('.sig-pulse').style.animation = 'none';
+      });
+      if(isCorrect){
+        node.classList.add('correct');
+      } else {
+        node.classList.add('wrong-flash');
+        // reveal correct after delay
+        setTimeout(() => {
+          track.querySelectorAll('.signal-node').forEach(n => {
+            if(n.querySelector('.sig-label').textContent === step.answers[step.correct])
+              n.classList.add('reveal-correct');
+          });
+        }, 500);
+      }
+      handleAnswer(isCorrect, step.fact);
+    };
+    track.appendChild(node);
+  });
+}
+
+// ══ MECHANIC 2: FORAMEN — Skull hotspot map ═══════════════════════
+const FORAMEN_LAYOUTS = {
+  'Superior orbital fissure': {x:50, y:38},
+  'Optic canal':              {x:42, y:32},
+  'Inferior orbital fissure': {x:50, y:50},
+  'Foramen rotundum':         {x:38, y:55},
+  'Foramen ovale':            {x:35, y:65},
+  'Foramen spinosum':         {x:60, y:65},
+  'Foramen lacerum':          {x:45, y:72},
+  'Internal acoustic meatus': {x:65, y:55},
+  'Jugular foramen':          {x:55, y:78},
+  'Foramen magnum':           {x:50, y:88},
+  'Hiatus of the facial canal':{x:62, y:48},
+  'Petrotympanic fissure':    {x:68, y:60},
+  'Stylomastoid foramen':     {x:72, y:70},
+};
+const DEFAULT_POSITIONS = [{x:30,y:40},{x:65,y:38},{x:28,y:65},{x:68,y:68}];
+
+function renderForamenHotspot(container, step){
+  const shuffled = shuffleAnswers(step.answers, step.correct);
+  const div = document.createElement('div');
+  div.className = 'skull-arena';
+
+  // SVG skull base outline
+  div.innerHTML = `
+    <div class="skull-map" id="skull-map">
+      <svg class="skull-svg" viewBox="0 0 280 210" xmlns="http://www.w3.org/2000/svg">
+        <!-- skull base silhouette -->
+        <ellipse cx="140" cy="95" rx="118" ry="88" fill="none" stroke="rgba(200,144,42,0.2)" stroke-width="1.5"/>
+        <ellipse cx="140" cy="95" rx="90" ry="68" fill="none" stroke="rgba(200,144,42,0.1)" stroke-width="1"/>
+        <!-- anterior fossa line -->
+        <line x1="60" y1="55" x2="220" y2="55" stroke="rgba(200,144,42,0.12)" stroke-width="1" stroke-dasharray="4,3"/>
+        <!-- posterior fossa line -->
+        <line x1="55" y1="135" x2="225" y2="135" stroke="rgba(200,144,42,0.12)" stroke-width="1" stroke-dasharray="4,3"/>
+        <!-- fossa labels -->
+        <text x="140" y="35" text-anchor="middle" fill="rgba(200,144,42,0.3)" font-size="9" font-family="Lato,sans-serif">ANTERIOR</text>
+        <text x="140" y="100" text-anchor="middle" fill="rgba(200,144,42,0.3)" font-size="9" font-family="Lato,sans-serif">MIDDLE</text>
+        <text x="140" y="165" text-anchor="middle" fill="rgba(200,144,42,0.3)" font-size="9" font-family="Lato,sans-serif">POSTERIOR</text>
+        <!-- crista galli -->
+        <ellipse cx="140" cy="44" rx="6" ry="8" fill="none" stroke="rgba(200,144,42,0.18)" stroke-width="1"/>
+        <!-- sella turcica -->
+        <ellipse cx="140" cy="100" rx="14" ry="10" fill="none" stroke="rgba(200,144,42,0.18)" stroke-width="1"/>
+        <!-- foramen magnum -->
+        <ellipse cx="140" cy="175" rx="22" ry="16" fill="none" stroke="rgba(200,144,42,0.18)" stroke-width="1"/>
+      </svg>
+    </div>`;
+
+  container.appendChild(div);
+  const map = div.querySelector('#skull-map');
+
+  shuffled.forEach(({text, isCorrect}, i) => {
+    const pos = FORAMEN_LAYOUTS[text] || DEFAULT_POSITIONS[i] || {x:50,y:50};
+    const spot = document.createElement('div');
+    spot.className = 'skull-hotspot';
+    spot.style.left = pos.x + '%';
+    spot.style.top = pos.y + '%';
+    // Short label
+    const short = text.replace('Superior orbital fissure','SOF')
+                      .replace('Inferior orbital fissure','IOF')
+                      .replace('Optic canal','OC')
+                      .replace('Foramen ovale','F.O.')
+                      .replace('Foramen rotundum','F.R.')
+                      .replace('Foramen spinosum','F.S.')
+                      .replace('Foramen lacerum','F.L.')
+                      .replace('Foramen magnum','F.Mag.')
+                      .replace('Internal acoustic meatus','IAM')
+                      .replace('Jugular foramen','J.F.')
+                      .replace('Hiatus of the facial canal','Hiatus')
+                      .replace('Petrotympanic fissure','Petrotym.')
+                      .replace('Stylomastoid foramen','Stylomast.');
+    spot.textContent = short;
+    spot.onclick = () => {
+      if(spot.classList.contains('locked')) return;
+      map.querySelectorAll('.skull-hotspot').forEach(s => s.classList.add('locked'));
+      if(isCorrect){
+        spot.classList.add('correct');
+      } else {
+        spot.classList.add('wrong');
+        setTimeout(() => {
+          map.querySelectorAll('.skull-hotspot').forEach(s => {
+            if(s._isCorrect) s.classList.add('reveal');
+          });
+        }, 500);
+      }
+      handleAnswer(isCorrect, step.fact);
+    };
+    spot._isCorrect = isCorrect;
+    map.appendChild(spot);
+  });
+}
+
+// ══ MECHANIC 3: SYNAPSE — Mahjong tile flip ═══════════════════════
+const TILE_ICONS = ['🧠','⚡','🔬','💡','🎯','🌀','💫','🔮'];
+let mahjongFlipped = null;
+
+function renderMahjong(container, step){
+  mahjongFlipped = null;
+  const shuffled = shuffleAnswers(step.answers, step.correct);
+  const div = document.createElement('div');
+  div.className = 'mahjong-arena';
+  div.innerHTML = `<div class="mahjong-prompt">Flip a tile to reveal the correct synapse location</div>
+    <div class="mahjong-grid" id="mj-grid"></div>`;
+  container.appendChild(div);
+  const grid = div.querySelector('#mj-grid');
+
+  shuffled.forEach(({text, isCorrect}, i) => {
+    const tile = document.createElement('div');
+    tile.className = 'mj-tile';
+    tile.innerHTML = `
+      <div class="mj-back">${TILE_ICONS[i % TILE_ICONS.length]}</div>
+      <div class="mj-face ${isCorrect?'':'wrong-face'}">
+        <div class="mj-icon">${isCorrect ? '✓' : '✗'}</div>
+        <div>${text}</div>
+      </div>`;
+    tile.onclick = () => {
+      if(tile.classList.contains('locked') || tile.classList.contains('flipped')) return;
+      // Flip this tile
+      tile.classList.add('flipped');
+      // After flip animation, check result
+      setTimeout(() => {
+        if(isCorrect){
+          tile.classList.add('correct');
+          // Lock all others
+          grid.querySelectorAll('.mj-tile').forEach(t => t.classList.add('locked'));
+          handleAnswer(true, step.fact);
+        } else {
+          tile.classList.add('wrong-tile');
+          // Flip back after showing wrong
+          setTimeout(() => {
+            tile.classList.remove('flipped','wrong-tile');
+          }, 900);
+        }
+      }, 480);
+    };
+    grid.appendChild(tile);
+  });
+}
+
+// ══ MECHANIC 4: END ORGAN — Face tap ════════════════════════════
+const FACE_TARGETS = {
+  ciliary: [
+    {label:'Sphincter pupillae', x:44, y:28, w:44, h:44, correct:true},
+    {label:'Lacrimal gland', x:25, y:22, w:40, h:40, correct:false},
+    {label:'Parotid gland', x:22, y:62, w:42, h:42, correct:false},
+    {label:'Sublingual gland', x:50, y:82, w:44, h:44, correct:false},
+  ],
+  pterygopalatine: [
+    {label:'Lacrimal gland', x:28, y:22, w:44, h:44, correct:true},
+    {label:'Parotid gland', x:22, y:62, w:42, h:42, correct:false},
+    {label:'Ciliary muscle', x:44, y:28, w:40, h:40, correct:false},
+    {label:'Submand. gland', x:50, y:80, w:44, h:44, correct:false},
+  ],
+  submandibular: [
+    {label:'Submand. gland', x:32, y:78, w:48, h:48, correct:true},
+    {label:'Parotid gland', x:20, y:58, w:42, h:42, correct:false},
+    {label:'Lacrimal gland', x:28, y:20, w:40, h:40, correct:false},
+    {label:'Iris muscle', x:44, y:28, w:38, h:38, correct:false},
+  ],
+  otic: [
+    {label:'Parotid gland', x:20, y:58, w:46, h:46, correct:true},
+    {label:'Submand. gland', x:35, y:80, w:44, h:44, correct:false},
+    {label:'Lacrimal gland', x:30, y:20, w:40, h:40, correct:false},
+    {label:'Sublingual gland', x:55, y:82, w:42, h:42, correct:false},
+  ],
+};
+
+function renderFaceTap(container, step){
+  const targets = FACE_TARGETS[currentPathway.id] || FACE_TARGETS.ciliary;
+  // Shuffle targets
+  const shuffled = [...targets].sort(()=>Math.random()-.5);
+
+  const div = document.createElement('div');
+  div.className = 'face-arena';
+  div.innerHTML = `
+    <div class="face-map" id="face-map">
+      <svg width="240" height="300" viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+        <!-- head outline -->
+        <ellipse cx="120" cy="130" rx="88" ry="110" fill="none" stroke="rgba(200,144,42,0.2)" stroke-width="1.5"/>
+        <!-- neck -->
+        <rect x="98" y="228" width="44" height="50" rx="8" fill="none" stroke="rgba(200,144,42,0.15)" stroke-width="1.5"/>
+        <!-- eyes -->
+        <ellipse cx="95" cy="118" rx="14" ry="10" fill="none" stroke="rgba(200,144,42,0.25)" stroke-width="1"/>
+        <ellipse cx="145" cy="118" rx="14" ry="10" fill="none" stroke="rgba(200,144,42,0.25)" stroke-width="1"/>
+        <!-- nose -->
+        <path d="M112,130 L108,158 Q120,164 132,158 L128,130" fill="none" stroke="rgba(200,144,42,0.18)" stroke-width="1" stroke-linejoin="round"/>
+        <!-- mouth -->
+        <path d="M100,178 Q120,190 140,178" fill="none" stroke="rgba(200,144,42,0.2)" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- ear left -->
+        <ellipse cx="32" cy="140" rx="12" ry="20" fill="none" stroke="rgba(200,144,42,0.2)" stroke-width="1"/>
+        <!-- ear right -->
+        <ellipse cx="208" cy="140" rx="12" ry="20" fill="none" stroke="rgba(200,144,42,0.2)" stroke-width="1"/>
+        <!-- eyebrows -->
+        <path d="M82,106 Q95,100 108,106" fill="none" stroke="rgba(200,144,42,0.2)" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M132,106 Q145,100 158,106" fill="none" stroke="rgba(200,144,42,0.2)" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>`;
+
+  container.appendChild(div);
+  const map = div.querySelector('#face-map');
+
+  shuffled.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'face-target';
+    el.style.left = t.x + '%';
+    el.style.top = t.y + '%';
+    el.style.width = t.w + 'px';
+    el.style.height = t.h + 'px';
+    el.style.fontSize = t.w < 42 ? '9px' : '10px';
+    el.innerHTML = t.label;
+    el.onclick = () => {
+      if(el.classList.contains('locked')) return;
+      map.querySelectorAll('.face-target').forEach(f => f.classList.add('locked'));
+      if(t.correct){
+        el.classList.add('correct');
+        handleAnswer(true, step.fact);
+      } else {
+        el.classList.add('wrong');
+        setTimeout(() => {
+          map.querySelectorAll('.face-target').forEach(f => { if(f._correct) f.classList.add('reveal'); });
+        }, 500);
+        handleAnswer(false, step.fact);
+      }
+    };
+    el._correct = t.correct;
+    map.appendChild(el);
+  });
+}
+
+function nextStep(){
+  stepIdx++;
+  document.getElementById('next-btn').classList.remove('visible');
+  // Move avatar to new position before showing step
+  updateProgressTrack();
+  showStep();
+}
+
+// ─── AVATAR ANIMATION ────────────────────────────────────────────
+function animateAvatar(dir){
+  const av = document.getElementById('map-avatar');
+  if(!av) return;
+  av.classList.remove('anim-correct','anim-wrong','anim-arrive');
+  void av.offsetWidth;
+  if(dir==='forward'){
+    // Move avatar to new stepIdx position (stepIdx already incremented in handleAnswer? No — called before nextStep)
+    // Avatar moves to current stepIdx stop on correct answer
+    positionAvatar(stepIdx, true);
+    av.classList.add('anim-correct');
+    // Flash the current stop node
+    const node = document.getElementById(`mn-${stepIdx}`);
+    if(node){ node.style.transform='scale(1.2)'; setTimeout(()=>node.style.transform='',400); }
+  } else {
+    av.classList.add('anim-wrong');
+    // Flash wrong on current stop
+    const stop = document.getElementById(`ms-${stepIdx}`);
+    if(stop){
+      stop.classList.add('wrong-flash');
+      setTimeout(()=>stop.classList.remove('wrong-flash'),600);
+    }
+  }
+}
+
+function animateAvatarArrive(){
+  const av = document.getElementById('map-avatar');
+  if(!av) return;
+  positionAvatar(currentPathway.steps.length-1, false);
+  av.classList.remove('anim-correct','anim-wrong','anim-arrive');
+  void av.offsetWidth;
+  av.classList.add('anim-arrive');
+}
+
+// ─── HEALTH ─────────────────────────────────────────────────────
+function updateHealthBar(){
+  const fill = document.getElementById('health-fill');
+  fill.style.width = health + '%';
+  fill.style.background = health > 60 ? 'var(--amber)' : health > 30 ? '#e88020' : 'var(--red)';
+}
+
+// ─── TIMER ──────────────────────────────────────────────────────
+function startTimer(){
+  timerSecs = 20;
+  updateTimerDisplay();
+  clearTimer();
+  timerInterval = setInterval(()=>{
+    timerSecs--;
+    updateTimerDisplay();
+    if(timerSecs <= 0){
+      clearTimer();
+      // time out = wrong answer
+      handleAnswer(false, '⏱ Time\'s up! ' + currentPathway.steps[stepIdx].fact);
+    }
+  }, 1000);
+}
+
+function clearTimer(){ if(timerInterval){ clearInterval(timerInterval); timerInterval=null; } }
+
+function updateTimerDisplay(){
+  const circ = document.getElementById('timer-ring');
+  const num = document.getElementById('timer-num');
+  const pct = timerSecs/20;
+  circ.style.strokeDashoffset = 113*(1-pct);
+  circ.style.stroke = timerSecs>10?'#c8902a':timerSecs>5?'#e88020':'#e05030';
+  num.textContent = timerSecs;
+  num.style.color = timerSecs>10?'var(--amber)':timerSecs>5?'#e88020':'var(--red)';
+}
+
+// ─── RESCUE ──────────────────────────────────────────────────────
+function showRescue(){
+  const r = currentPathway.rescue;
+  document.getElementById('rescue-q').textContent = r.q;
+  const ra = document.getElementById('rescue-answers');
+  ra.innerHTML='';
+  const shuffled = shuffleAnswers(r.answers, r.correct);
+  shuffled.forEach(({text, isCorrect})=>{
+    const btn = document.createElement('button');
+    btn.className='rescue-btn';
+    btn.textContent=text;
+    btn.onclick=()=>handleRescue(btn, isCorrect, shuffled);
+    ra.appendChild(btn);
+  });
+  document.getElementById('rescue-overlay').classList.add('active');
+}
+
+function handleRescue(btn, isCorrect, all){
+  document.querySelectorAll('.rescue-btn').forEach(b=>b.disabled=true);
+  btn.classList.add(isCorrect?'correct':'wrong');
+  if(!isCorrect){
+    all.forEach(({isCorrect: ic}, i)=>{
+      if(ic) document.querySelectorAll('.rescue-btn')[i].classList.add('correct');
+    });
+  }
+  health = isCorrect ? 70 : Math.min(health+20, 40);
+  updateHealthBar();
+  setTimeout(()=>{
+    document.getElementById('rescue-overlay').classList.remove('active');
+    pendingRescue=false;
+  }, 1800);
+}
+
+// ─── END ────────────────────────────────────────────────────────
+function endGame(){
+  clearTimer();
+  clearBgImage();
+  animateAvatarArrive();
+  setTimeout(()=>{
+  document.getElementById('health-bar-wrap').style.display='none';
+  document.getElementById('timer-wrap').style.display='none';
+
+  document.getElementById('score-badge').textContent = `${score}/${totalQ}`;
+
+  const summary = document.getElementById('end-summary');
+  summary.innerHTML='';
+  PATHWAYS.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='end-card';
+    d.style.animationDelay=Math.random()*.4+'s';
+    d.style.borderColor=p.color;
+    d.innerHTML=`<div class="end-card-name" style="color:${p.color}">${p.name}</div><div class="end-card-effect">${p.ganglion}<br><em style="font-size:10px;opacity:.7">${p.etym}</em><br>${p.summary}</div>`;
+    summary.appendChild(d);
+  });
+
+  const shareText = `🕯 Follow the Flame: I scored ${score}/${totalQ} on "${currentPathway.name}" (${currentPathway.ganglion})! Parasympathetic anatomy game.`;
+  document.getElementById('share-txt').textContent = shareText;
+
+  switchScreen('screen-end');
+  }, 900);
+}
+
+function restartGame(){
+  selectedPathway=-1; selectedAvatar=-1;
+  document.querySelectorAll('.pathway-card').forEach(c=>c.classList.remove('chosen'));
+  document.querySelectorAll('.avatar-pick').forEach(c=>c.classList.remove('chosen'));
+  document.getElementById('start-btn').disabled=true;
+  clearBgImage();
+  document.getElementById('nerve-map').innerHTML='';
+  switchScreen('screen-landing');
+}
+
+function copyShare(){
+  navigator.clipboard.writeText(document.getElementById('share-txt').textContent);
+  document.getElementById('share-txt').textContent='Copied! ✓';
+  setTimeout(()=>{ document.getElementById('share-txt').textContent = `🕯 Follow the Flame: I scored ${score}/${totalQ} on "${currentPathway.name}" (${currentPathway.ganglion})!`; }, 2000);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', buildLanding);
+</script>
+</body>
+</html>
